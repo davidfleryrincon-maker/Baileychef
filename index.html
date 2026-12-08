@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MasterChef Familiar</title>
+<style>
+:root{--bg:#fdf6e9;--fg:#2a1a12;--mut:#6b5446;--card:#fff;--line:#e6d3b3;--red:#a8231a;--gold:#c98a00;--goldbg:#fff1c9}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1e1510;--fg:#f8eddc;--mut:#cdb9a3;--card:#2c211a;--line:#4d3b2d;--red:#e0584b;--gold:#f0b429;--goldbg:#47360f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:20px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{background:linear-gradient(135deg,#7d1710,#b3261e);color:#fff4dc;text-align:center;padding:22px 16px 18px;border-bottom:5px solid var(--gold)}
+.top h1{font:700 2rem/1.1 Georgia,"Times New Roman",serif;margin:4px 0}
+.top p{margin:4px 0 0;font-size:1rem}
+main{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+.steps{display:flex;gap:6px;margin:6px 0 14px}
+.steps div{flex:1;text-align:center;padding:10px 4px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:.8rem;color:var(--mut);line-height:1.2}
+.steps div b{display:block;font-size:1.3rem}
+.steps .on{background:var(--red);border-color:var(--red);color:#fff}
+h2{font:700 1.4rem Georgia,serif;margin:18px 0 8px;color:var(--red)}
+.mut{color:var(--mut);font-size:.95rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+input{font:inherit;color:inherit;width:100%;box-sizing:border-box;padding:14px;margin:6px 0 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;min-height:56px}
+button.p{background:var(--red);color:#fff;border-color:var(--red);font-weight:700;width:100%}
+button.sel{background:var(--gold);color:#2a1a12;border-color:var(--gold);font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chips button{flex:1;min-width:30%}
+.big{display:block;width:100%;text-align:left;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{text-align:center;margin:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{display:inline-block;background:var(--goldbg);border:1px solid var(--gold);border-radius:20px;padding:2px 12px;font-size:.85rem}
+.crit{margin:14px 0 4px;font-weight:700}
+.nums{display:flex;gap:6px}
+.nums button{flex:1;padding:0;font-size:1.4rem;min-height:60px}
+.scale{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mut);margin-top:2px}
+.win{border:3px solid var(--gold);background:var(--goldbg);text-align:center}
+.win .t{font-size:3rem}
+.bar{height:10px;border-radius:5px;background:var(--gold);margin-top:8px}
+.ok{color:#1b7a3a;font-weight:700}
+.link{background:none;border:none;color:var(--mut);text-decoration:underline;min-height:0;padding:6px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="top"><div style="font-size:2.2rem">👨‍🍳</div><h1>MasterChef Familiar</h1><p>Gana el plato que más enamore</p></div>
+<main>
+<div id="app"></div>
+<div id="aviso" class="mut"></div>
+</main>
+<script type="module">
+// ======================= CONFIGURACIÓN =======================
+// Datos públicos de conexión de Supabase. La clave publishable puede estar
+// en una página pública; nunca coloques aquí una service_role/secret key.
+const SUPABASE_URL = "https://buuwxhnspnxzprrurmfi.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_5PJTPzpYDKgNJ6hGG-WGuw_y4nqWRCY";
+// Clave del organizador (cámbiala aquí si lo deseas).
+const ADMIN_PIN = "1234";
+// =============================================================
+
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const PAREJAS=[{id:"david-claudia",n:"David y Claudia",e:"🍳"},{id:"felipe-samuel",n:"Felipe y Samuel",e:"🥘"},{id:"nicole-amanda",n:"Nicole y Amanda",e:"🍜"},{id:"gianni-magdalena",n:"Gianni y Magdalena",e:"🍰"}];
+const PERSONAS=[["David","david-claudia"],["Claudia","david-claudia"],["Felipe","felipe-samuel"],["Samuel","felipe-samuel"],["Nicole","nicole-amanda"],["Amanda","nicole-amanda"],["Gianni","gianni-magdalena"],["Magdalena","gianni-magdalena"]];
+const MEALS={desayuno:"🥐 Desayuno",almuerzo:"🍲 Almuerzo",cena:"🍝 Cena"};
+const CRIT=[["pres","Presentación del plato","Qué tan bonito o llamativo se ve"],["pitch","El pitch","Cómo lo vendieron; si dio hambre antes de probar"],["crea","Creatividad","Nombre, ambientación, toque sorpresa"],["sabor","Sabor","Cuenta, pero no lo es todo"],["show","Show y trabajo en equipo","Buena energía, actitud, atención a los comensales"]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const pareja=id=>PAREJAS.find(p=>p.id===id);
+const done=s=>!!s&&CRIT.every(c=>s[c[0]]);
+
+let me=null,admin=false,fase="registro",dishes={},votes={},editing=null,otro=false,pinOpen=false,confirmando=null,pending=false,connected=false;
+let draft={resto:"",plato:"",meal:"almuerzo"};
+try{me=JSON.parse(localStorage.getItem("mc_me")||"null");admin=localStorage.getItem("mc_admin")==="1"}catch(e){}
+
+async function cargarDatos(){
+  try{
+    const [configRes,dishesRes,votesRes]=await Promise.all([
+      db.from("config").select("fase").eq("id","estado").maybeSingle(),
+      db.from("dishes").select("id,resto,plato,meal"),
+      db.from("votes").select("id,name,own,scores")
+    ]);
+    if(configRes.error)throw configRes.error;
+    if(dishesRes.error)throw dishesRes.error;
+    if(votesRes.error)throw votesRes.error;
+    fase=(configRes.data&&configRes.data.fase)||"registro";
+    dishes=Object.fromEntries((dishesRes.data||[]).filter(d=>pareja(d.id)).map(d=>[d.id,d]));
+    votes=Object.fromEntries((votesRes.data||[]).map(v=>[v.id,v]));
+    connected=true;
+    $("#aviso").textContent="";
+    render();
+  }catch(err){
+    connected=false;
+    $("#aviso").textContent="No se pudo conectar con el concurso. Revisa tu conexión e inténtalo de nuevo.";
+    render();
+    console.error("Error cargando datos de Supabase:",err);
+  }
+}
+
+db.channel("masterchef-cambios")
+  .on("postgres_changes",{event:"*",schema:"public",table:"config"},cargarDatos)
+  .on("postgres_changes",{event:"*",schema:"public",table:"dishes"},cargarDatos)
+  .on("postgres_changes",{event:"*",schema:"public",table:"votes"},cargarDatos)
+  .subscribe((status)=>{
+    if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+      $("#aviso").textContent="La actualización automática no está disponible. Se intentará reconectar.";
+    }
+  });
+
+cargarDatos();
+
+function guardarMe(){try{localStorage.setItem("mc_me",JSON.stringify(me))}catch(e){}}
+function miVoto(){return(me&&votes[slug(me.name)])||{}}
+
+function render(){
+  const a=document.activeElement;
+  if(a&&a.tagName==="INPUT"){pending=true;return}
+  pending=false;
+  const app=$("#app");
+  if(!me){app.innerHTML=pantallaNombre();return}
+  const f=["registro","votacion","resultados"],lab=[["1","Registrar"],["2","Calificar"],["3","Resultados"]];
+  let h='<div class="row"><span>Hola, <strong>'+esc(me.name)+'</strong> 👋</span><button class="link" data-cambiar="1">¿No eres tú?</button></div>';
+  h+='<div class="steps">'+lab.map((l,i)=>'<div class="'+(f[i]===fase?"on":"")+'"><b>'+l[0]+'</b>'+l[1]+'</div>').join("")+'</div>';
+  if(!connected)h+='<p class="mut">Conectando…</p>';
+  if(admin){
+    const sig={registro:["votacion","Abrir la votación"],votacion:["resultados","Cerrar votación y ver resultados"],resultados:["votacion","Reabrir votación"]}[fase];
+    h+='<div class="card"><div class="mut">Solo el organizador ve esto:</div><button class="p" data-fase="'+sig[0]+'">'+(confirmando===sig[0]?"¿Seguro? Toca otra vez":sig[1])+'</button>';
+    if(fase==="votacion")h+='<button class="big" data-fase="registro">Volver al registro</button>';
+    h+='</div>';
+  }
+  h+=fase==="registro"?listaRegistro():fase==="votacion"?listaVotos():listaResultados();
+  if(!admin){
+    h+=pinOpen?'<div class="card"><label class="mut">Clave del organizador</label><input id="pin" type="password" inputmode="numeric"><button class="p" data-pin="1">Entrar</button></div>':'<div style="text-align:center"><button class="link" data-pinopen="1">Soy el organizador</button></div>';
+  }
+  app.innerHTML=h;
+}
+
+function pantallaNombre(){
+  let h='<h2>¿Quién eres?</h2><p class="mut">Toca tu nombre. Solo te lo preguntaremos esta vez en este celular.</p><div class="grid">'+
+    PERSONAS.map(p=>'<button data-name="'+esc(p[0])+'" data-own="'+p[1]+'">'+esc(p[0])+'</button>').join("")+'</div>';
+  if(otro)h+='<div class="card"><label class="mut">Escribe tu nombre</label><input id="otronombre" maxlength="40"><button class="p" data-otro-ok="1">Continuar</button></div>';
+  else h+='<button class="big" data-otro="1">👀 Soy otra persona (solo comensal)</button>';
+  return h;
+}
+
+function listaRegistro(){
+  let h='<h2>Registro de restaurantes</h2><p class="mut">Cada pareja toca su nombre y escribe el nombre de su restaurante y de su plato.</p>';
+  PAREJAS.forEach(p=>{
+    const d=dishes[p.id];
+    h+='<div class="card"><div class="row"><strong style="font-size:1.25rem">'+p.e+' '+p.n+'</strong>'+(d?'<span class="ok">✓ Listo</span>':'<span class="mut">Pendiente</span>')+'</div>';
+    if(editing===p.id){
+      h+='<label class="mut">Nombre de su restaurante</label><input id="resto" maxlength="60" placeholder="Ej: La Cucharita Feliz" value="'+esc(draft.resto)+'">'+
+        '<label class="mut">Nombre del plato</label><input id="plato" maxlength="80" placeholder="Ej: Arepas del abuelo" value="'+esc(draft.plato)+'">'+
+        '<div class="mut">¿Qué les tocó preparar?</div><div class="chips">'+Object.keys(MEALS).map(k=>'<button data-meal="'+k+'" class="'+(draft.meal===k?"sel":"")+'">'+MEALS[k]+'</button>').join("")+'</div>'+
+        '<button class="p" data-save="'+p.id+'">Guardar</button><button class="big" data-cancel="1">Cancelar</button>';
+    }else{
+      if(d)h+='<div style="margin:6px 0"><strong>'+esc(d.resto)+'</strong><br>'+esc(d.plato)+' <span class="badge">'+MEALS[d.meal]+'</span></div>';
+      h+='<button class="big" data-edit="'+p.id+'">'+(d?"✏️ Cambiar":"➕ Registrar mi restaurante")+'</button>';
+    }
+    h+='</div>';
+  });
+  return h;
+}
+
+function listaVotos(){
+  const sc=miVoto().scores||{};
+  const lista=PAREJAS.filter(p=>dishes[p.id]&&p.id!==me.own);
+  if(!lista.length)return '<h2>Califica de 1 a 5</h2><p class="mut">Todavía no hay platos para calificar.</p>';
+  const hechos=lista.filter(p=>done(sc[p.id])).length;
+  let h='<h2>Califica de 1 a 5</h2><p class="mut">'+(me.own!=="ninguna"?"Tu pareja no califica su propio plato. ":"")+'Has terminado '+hechos+' de '+lista.length+' platos. Tus notas se guardan solas al tocarlas.</p>';
+  lista.forEach(p=>{
+    const d=dishes[p.id],s=sc[p.id]||{};
+    let tot=0;CRIT.forEach(c=>{tot+=s[c[0]]||0});
+    h+='<div class="card"><div class="row"><div><strong style="font-size:1.25rem">'+esc(d.resto)+'</strong><br>'+esc(d.plato)+'<br><span class="mut">'+p.n+'</span></div><div style="text-align:right"><strong style="font-size:1.4rem">'+tot+'/25</strong>'+(done(s)?'<br><span class="ok">✓ Listo</span>':'')+'</div></div>';
+    CRIT.forEach(c=>{
+      h+='<div class="crit">'+c[1]+'</div><div class="mut">'+c[2]+'</div><div class="nums">';
+      for(let i=1;i<=5;i++)h+='<button data-d="'+p.id+'" data-k="'+c[0]+'" data-n="'+i+'" class="'+(s[c[0]]===i?"sel":"")+'">'+i+'</button>';
+      h+='</div><div class="scale"><span>Flojo</span><span>Excelente</span></div>';
+    });
+    h+='</div>';
+  });
+  return h;
+}
+
+function listaResultados(){
+  const vs=Object.values(votes);
+  const rows=PAREJAS.filter(p=>dishes[p.id]).map(p=>{
+    let tot=0,n=0;
+    vs.forEach(v=>{
+      if(!v.scores||v.own===p.id)return;
+      const s=v.scores[p.id];if(!done(s))return;
+      CRIT.forEach(c=>{tot+=s[c[0]]});n++;
+    });
+    return{p,d:dishes[p.id],tot,n};
+  }).sort((a,b)=>b.tot-a.tot);
+  if(!rows.length||rows[0].tot===0)return '<h2>Resultados</h2><p class="mut">Aún no hay calificaciones completas.</p>';
+  const top=rows.filter(r=>r.tot===rows[0].tot);
+  let h='<div class="card win"><div class="t">🏆</div><strong>¡Pareja ganadora'+(top.length>1?" (empate)":"")+'!</strong>'+
+    top.map(r=>'<div style="font:700 1.8rem Georgia,serif;margin-top:6px">'+r.p.n+'</div><div><strong>'+esc(r.d.resto)+'</strong><br>'+esc(r.d.plato)+'</div>').join("")+
+    '<div class="mut" style="margin-top:8px">'+top[0].tot+' puntos en total</div></div><h2>Tabla de posiciones</h2>';
+  const medals=["🥇","🥈","🥉","4."];
+  rows.forEach((r,i)=>{
+    h+='<div class="card"><div class="row"><span><strong>'+medals[i]+' '+esc(r.d.resto)+'</strong><br><span class="mut">'+esc(r.d.plato)+' · '+r.p.n+'</span></span><strong style="font-size:1.5rem">'+r.tot+'</strong></div><div class="bar" style="width:'+Math.round(r.tot/rows[0].tot*100)+'%"></div><div class="mut" style="margin-top:6px">'+r.n+' persona'+(r.n===1?"":"s")+' lo calificaron</div></div>';
+  });
+  return h;
+}
+
+document.addEventListener("input",e=>{
+  if(e.target.id==="resto")draft.resto=e.target.value;
+  if(e.target.id==="plato")draft.plato=e.target.value;
+});
+document.addEventListener("focusout",()=>{if(pending)setTimeout(render,150)});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const D=b.dataset;
+  if(D.name){me={name:D.name,own:D.own};guardarMe();render();return}
+  if(D.otro){otro=true;render();return}
+  if(D.otroOk){const v=($("#otronombre").value||"").trim();if(!v)return;me={name:v,own:"ninguna"};guardarMe();otro=false;render();return}
+  if(D.cambiar){me=null;try{localStorage.removeItem("mc_me")}catch(e){}render();return}
+  if(D.pinopen){pinOpen=true;render();return}
+  if(D.pin){if(($("#pin").value||"")===ADMIN_PIN){admin=true;try{localStorage.setItem("mc_admin","1")}catch(e){}}else $("#aviso").textContent="Clave incorrecta.";pinOpen=false;render();return}
+  if(D.edit){const d=dishes[D.edit];editing=D.edit;draft=d?{resto:d.resto,plato:d.plato,meal:d.meal}:{resto:"",plato:"",meal:"almuerzo"};render();return}
+  if(D.cancel){editing=null;render();return}
+  if(D.meal){draft.meal=D.meal;render();return}
+  if(!db)return;
+  try{
+    if(D.save){
+      if(!draft.resto.trim()||!draft.plato.trim()){$("#aviso").textContent="Escribe el nombre del restaurante y del plato.";return}
+      const {error}=await db.from("dishes").upsert({id:D.save,resto:draft.resto.trim(),plato:draft.plato.trim(),meal:draft.meal});
+      if(error)throw error;
+      editing=null;$("#aviso").textContent="";await cargarDatos();
+    }else if(D.n){
+      if(fase!=="votacion"||!me)return;
+      const sc=JSON.parse(JSON.stringify(miVoto().scores||{}));
+      sc[D.d]=sc[D.d]||{};sc[D.d][D.k]=+D.n;
+      const {error}=await db.from("votes").upsert({id:slug(me.name),name:me.name,own:me.own,scores:sc});
+      if(error)throw error;
+    }else if(D.fase){
+      if(confirmando!==D.fase){confirmando=D.fase;render();return}
+      confirmando=null;
+      const {error}=await db.from("config").upsert({id:"estado",fase:D.fase});
+      if(error)throw error;
+      await cargarDatos();
+    }
+  }catch(err){$("#aviso").textContent="No se pudo guardar. Revisa tu conexión a internet e inténtalo de nuevo.";console.error("Error guardando en Supabase:",err)}
+});
+render();
+</script>
+</body>
+</html>
