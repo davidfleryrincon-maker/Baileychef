@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MasterChef Familiar</title>
+<title>Bailey Chef</title>
 <style>
 :root{--bg:#fdf6e9;--fg:#2a1a12;--mut:#6b5446;--card:#fff;--line:#e6d3b3;--red:#a8231a;--gold:#c98a00;--goldbg:#fff1c9}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1e1510;--fg:#f8eddc;--mut:#cdb9a3;--card:#2c211a;--line:#4d3b2d;--red:#e0584b;--gold:#f0b429;--goldbg:#47360f}}
 body{margin:0;background:var(--bg);color:var(--fg);font:20px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .top{background:linear-gradient(135deg,#7d1710,#b3261e);color:#fff4dc;text-align:center;padding:22px 16px 18px;border-bottom:5px solid var(--gold)}
-.top h1{font:700 2rem/1.1 Georgia,"Times New Roman",serif;margin:4px 0}
-.top p{margin:4px 0 0;font-size:1rem}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px;max-width:640px;margin:0 auto 4px}\n.brand svg{width:112px;height:104px;flex:0 0 auto;filter:drop-shadow(0 3px 2px #4b100b55)}\n.brand-copy{text-align:left}\n.top h1{font:700 2.15rem/1.1 Georgia,"Times New Roman",serif;margin:4px 0}\n.top p{margin:4px 0 0;font-size:1rem}\n@media(max-width:420px){.brand{gap:8px}.brand svg{width:88px;height:84px}.top h1{font-size:1.8rem}}
 main{max-width:640px;margin:0 auto;padding:14px 14px 40px}
 .steps{display:flex;gap:6px;margin:6px 0 14px}
 .steps div{flex:1;text-align:center;padding:10px 4px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:.8rem;color:var(--mut);line-height:1.2}
@@ -42,7 +41,27 @@ button.sel{background:var(--gold);color:#2a1a12;border-color:var(--gold);font-we
 </style>
 </head>
 <body>
-<div class="top"><div style="font-size:2.2rem">👨‍🍳</div><h1>MasterChef Familiar</h1><p>Gana el plato que más enamore</p></div>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 150 140" role="img" aria-label="Perro pastor belga café amarillento con hocico negro y gorro de chef">
+      <path d="M42 42 C23 13 7 5 8 9 C3 42 14 70 37 78Z" fill="#a95c22" stroke="#4b2818" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M108 43 C129 20 143 19 143 26 C146 53 133 76 112 82Z" fill="#b97836" stroke="#4b2818" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M39 43 C44 27 56 22 75 22 C99 22 115 39 117 66 C120 103 101 126 76 128 C48 129 28 105 31 72Z" fill="#d9953d" stroke="#4b2818" stroke-width="5"/>
+      <path d="M43 52 C52 37 66 34 78 38 C64 49 58 65 52 83 C44 77 40 65 43 52Z" fill="#f2bd62"/>
+      <path d="M87 39 C105 44 113 57 111 76 C102 67 94 62 84 59Z" fill="#f0b65a"/>
+      <ellipse cx="57" cy="72" rx="11" ry="13" fill="#fff4dd" stroke="#4b2818" stroke-width="3"/>
+      <ellipse cx="94" cy="72" rx="11" ry="13" fill="#fff4dd" stroke="#4b2818" stroke-width="3"/>
+      <ellipse cx="60" cy="74" rx="5" ry="7" fill="#241811"/><ellipse cx="91" cy="74" rx="5" ry="7" fill="#241811"/>
+      <circle cx="62" cy="71" r="2" fill="white"/><circle cx="93" cy="71" r="2" fill="white"/>
+      <path d="M45 91 C53 81 65 83 75 87 C86 82 99 84 106 94 C101 112 89 119 75 119 C59 119 48 110 45 91Z" fill="#30221c" stroke="#4b2818" stroke-width="4"/>
+      <ellipse cx="75" cy="91" rx="15" ry="10" fill="#171513" stroke="#4b2818" stroke-width="3"/>
+      <path d="M75 100 C72 109 62 110 57 103 M75 100 C78 109 88 110 93 103" fill="none" stroke="#171513" stroke-width="4" stroke-linecap="round"/>
+      <path d="M47 30 C39 20 45 8 56 10 C59 -2 75 -3 81 8 C93 2 104 12 100 24 C111 25 114 38 105 43 L43 43 C34 40 37 31 47 30Z" fill="#fffaf0" stroke="#5b4637" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M39 43 L110 43 L106 52 L43 52Z" fill="#e9dfcf" stroke="#5b4637" stroke-width="3"/>
+    </svg>
+    <div class="brand-copy"><h1>Bailey Chef</h1><p>Gana el plato que más enamore</p></div>
+  </div>
+</header>
 <main>
 <div id="app"></div>
 <div id="aviso" class="mut"></div>
